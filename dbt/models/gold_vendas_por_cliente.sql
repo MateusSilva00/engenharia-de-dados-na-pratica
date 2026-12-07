@@ -1,13 +1,11 @@
+{{ config(schema='gold') }}
+
 SELECT
-    cliente AS cliente,
+    cliente,
     pais,
-    SUM(
-        quantidade * preco
-    ) AS vendas_brutas_gbp
-FROM
-    {{ ref('silver_itens') }}
-GROUP BY
-    1,
-    2
-ORDER BY
-    3 DESC
+    SUM(quantidade * preco) AS vendas_brutas_gbp
+FROM {{ ref('silver_itens') }}
+WHERE quantidade > 0
+  AND preco > 0
+  AND NOT cancelado
+GROUP BY cliente, pais

@@ -1,37 +1,34 @@
-WITH dia AS (
-    SELECT
-        SUM(vendas_brutas_gbp) AS total
-    FROM
-        {{ ref('gold_vendas_dia') }}
-),
-pais AS (
-    SELECT
-        SUM(vendas_brutas_gbp) AS total
-    FROM
-        {{ ref('gold_vendas_pais') }}
-),
-comparacao AS (
-    SELECT
-        dia.total AS total_dia,
-        pais.total + {% if var(
-                'demonstrar_divergencia',
-                false
-            ) %}
-            1
-        {% else %}
-            0
-        {% endif %}
+{{ config(tags=['conciliacao']) }}
 
-        AS total_pais
-    FROM
-        dia
-        CROSS JOIN pais
+WITH esperado AS (
+    SELECT SUM(quantidade * preco) AS total
+    FROM {{ ref('silver_itens') }}
+    WHERE quantidade > 0
+      AND preco > 0
+      AND NOT cancelado
+),
+totais_gold AS (
+    SELECT 'dia' AS modelo, SUM(vendas_brutas_gbp) AS total
+    FROM {{ ref('gold_vendas_dia') }}
+    UNION ALL
+    SELECT 'pais', SUM(vendas_brutas_gbp) + {{ 1 if var('demonstrar_divergencia', false) else 0 }}
+    FROM {{ ref('gold_vendas_pais') }}
+    UNION ALL
+    SELECT 'mes', SUM(vendas_brutas_gbp)
+    FROM {{ ref('gold_vendas_mes') }}
+    UNION ALL
+    SELECT 'produto', SUM(vendas_brutas_gbp)
+    FROM {{ ref('gold_vendas_produto') }}
+    UNION ALL
+    SELECT 'cliente_pais', SUM(vendas_brutas_gbp)
+    FROM {{ ref('gold_vendas_por_cliente') }}
 )
 SELECT
-    *
-FROM
-    comparacao
-WHERE
-    total_dia IS NULL
-    OR total_pais IS NULL
-    OR total_dia <> total_pais
+    modelo,
+    esperado.total AS esperado_gbp,
+    totais_gold.total AS observado_gbp,
+    totais_gold.total - esperado.total AS diferenca_gbp
+FROM totais_gold
+CROSS JOIN esperado
+WHERE esperado.total IS NULL
+   OR totais_gold.total IS DISTINCT FROM esperado.total

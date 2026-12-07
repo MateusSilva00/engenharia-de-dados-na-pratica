@@ -6,27 +6,93 @@ sources:
       - name: online_retail
 models:
   - name: silver_itens
-    description: Uma linha por posição na fonte. Preserva cancelamentos e cliente ausente.
+    description: Uma linha por posição na fonte. Preserva cancelamentos e quantidades negativas. A regra da Aula 4 encaminha linhas sem cliente à tabela de rejeitados.
     columns:
       - name: linha
         data_tests: [unique, not_null]
 
   - name: silver_rejeitados
-    description: Linhas sem campos obrigatórios, com motivo de rejeição.
+    description: Uma linha por posição rejeitada. Guarda o primeiro motivo identificado, inclusive cliente ausente.
     columns:
       - name: linha
         data_tests: [unique, not_null]
       - name: motivo_rejeicao
         data_tests: [not_null]
+
   - name: gold_vendas_dia
-    description: Uma linha por dia. Soma em GBP de quantidade vezes preço de itens positivos e sem cancelamento.
+    config:
+      tags: [gold]
+    description: Uma linha por dia da nota. Use para acompanhar variações diárias.
     columns:
       - name: dia
+        description: Data da nota, sem a hora.
         data_tests: [unique, not_null]
+      - name: vendas_brutas_gbp
+        description: >
+          Soma de quantidade × preço em libras esterlinas para itens da Silver
+          com quantidade e preço positivos e sem nota de cancelamento.
+          Não representa receita líquida nem confirmação de pagamento.
+        data_tests: [not_null, valor_positivo]
 
   - name: gold_vendas_pais
-    description: Uma linha por país. Mesma regra da Gold diária, agrupada por país.
+    config:
+      tags: [gold]
+    description: Uma linha por país registrado na origem. Use para comparar os totais entre países.
     columns:
       - name: pais
         description: Nome do país, em inglês.
         data_tests: [unique, not_null]
+      - name: vendas_brutas_gbp
+        description: >
+          Soma de quantidade × preço em libras esterlinas para itens da Silver
+          com quantidade e preço positivos e sem nota de cancelamento.
+          Não representa receita líquida nem confirmação de pagamento.
+        data_tests: [not_null, valor_positivo]
+
+  - name: gold_vendas_mes
+    config:
+      tags: [gold]
+    description: Uma linha por mês com itens elegíveis. Use para comparar os totais mensais e considere meses incompletos nas pontas da série.
+    columns:
+      - name: mes
+        description: Primeiro dia do mês da nota, usado como rótulo do período.
+        data_tests: [unique, not_null]
+      - name: vendas_brutas_gbp
+        description: >
+          Soma de quantidade × preço em libras esterlinas para itens da Silver
+          com quantidade e preço positivos e sem nota de cancelamento.
+          Não representa receita líquida nem confirmação de pagamento.
+        data_tests: [not_null, valor_positivo]
+
+  - name: gold_vendas_produto
+    config:
+      tags: [gold]
+    description: Uma linha por código de produto. Use para ordenar os produtos pelo valor bruto vendido.
+    columns:
+      - name: produto
+        description: Código do produto na fonte, com espaços nas pontas removidos.
+        data_tests: [unique, not_null]
+      - name: vendas_brutas_gbp
+        description: >
+          Soma de quantidade × preço em libras esterlinas para itens da Silver
+          com quantidade e preço positivos e sem nota de cancelamento.
+          Não representa receita líquida nem confirmação de pagamento.
+        data_tests: [not_null, valor_positivo]
+
+  - name: gold_vendas_por_cliente
+    config:
+      tags: [gold]
+    description: Uma linha por combinação de cliente e país. Um mesmo cliente pode aparecer em mais de um país.
+    columns:
+      - name: cliente
+        description: Identificador de cliente informado na origem.
+        data_tests: [not_null]
+      - name: pais
+        description: País registrado na linha da nota, em inglês.
+        data_tests: [not_null]
+      - name: vendas_brutas_gbp
+        description: >
+          Soma de quantidade × preço em libras esterlinas para itens da Silver
+          com quantidade e preço positivos e sem nota de cancelamento.
+          Não representa receita líquida nem confirmação de pagamento.
+        data_tests: [not_null, valor_positivo]
