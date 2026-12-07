@@ -10,7 +10,8 @@ SELECT
         WHEN data_nota IS NULL THEN 'data ausente'
         WHEN quantidade IS NULL THEN 'quantidade ausente'
         WHEN preco IS NULL THEN 'preço ausente'
-        WHEN NULLIF(TRIM(pais), '') IS NULL THEN 'país ausente'END AS motivo_rejeicao
+        WHEN NULLIF(TRIM(pais), '') IS NULL THEN 'país ausente'
+        WHEN cliente IS NULL THEN 'cliente ausente'END AS motivo_rejeicao
         FROM
             {{ source(
                 'bronze',

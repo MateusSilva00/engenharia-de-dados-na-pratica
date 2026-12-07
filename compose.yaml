@@ -5,6 +5,7 @@ services:
       AIRFLOW__CORE__PARALLELISM: "1"
     ports:
       - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
     volumes:
       - ./.airflow:/opt/airflow
       - ./data:/app/data
@@ -16,6 +17,8 @@ services:
       - .env
   postgres:
     image: postgres:16
+    ports:
+      - "127.0.0.1:5433:5432"
     env_file:
       - .env
     volumes:

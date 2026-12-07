@@ -10,6 +10,7 @@ models:
     columns:
       - name: linha
         data_tests: [unique, not_null]
+
   - name: silver_rejeitados
     description: Linhas sem campos obrigatórios, com motivo de rejeição.
     columns:
@@ -22,8 +23,10 @@ models:
     columns:
       - name: dia
         data_tests: [unique, not_null]
+
   - name: gold_vendas_pais
     description: Uma linha por país. Mesma regra da Gold diária, agrupada por país.
     columns:
       - name: pais
+        description: Nome do país, em inglês.
         data_tests: [unique, not_null]
