@@ -1,4 +1,6 @@
-{{ config(materialized='view') }}
+{{ config(
+    materialized = 'view'
+) }}
 
 SELECT
     *,
@@ -9,5 +11,9 @@ SELECT
         WHEN quantidade IS NULL THEN 'quantidade ausente'
         WHEN preco IS NULL THEN 'preço ausente'
         WHEN NULLIF(TRIM(pais), '') IS NULL THEN 'país ausente'
-    END AS motivo_rejeicao
-FROM {{ source('bronze', 'online_retail') }}
+        WHEN cliente IS NULL THEN 'cliente ausente'END AS motivo_rejeicao
+        FROM
+            {{ source(
+                'bronze',
+                'online_retail'
+            ) }}
