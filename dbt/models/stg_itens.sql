@@ -1,6 +1,4 @@
-{{ config(
-    materialized = 'view'
-) }}
+{{ config(materialized='view') }}
 
 SELECT
     *,
@@ -10,9 +8,6 @@ SELECT
         WHEN data_nota IS NULL THEN 'data ausente'
         WHEN quantidade IS NULL THEN 'quantidade ausente'
         WHEN preco IS NULL THEN 'preço ausente'
-        WHEN NULLIF(TRIM(pais), '') IS NULL THEN 'país ausente'END AS motivo_rejeicao
-        FROM
-            {{ source(
-                'bronze',
-                'online_retail'
-            ) }}
+        WHEN NULLIF(TRIM(pais), '') IS NULL THEN 'país ausente'
+    END AS motivo_rejeicao
+FROM {{ source('bronze', 'online_retail') }}
